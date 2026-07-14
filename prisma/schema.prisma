@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Campo {
+  id            String       @id @default(cuid())
+
+  name          String
+  company       String?
+
+  inspections   Inspeccion[]
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Inspeccion {
+  id                String      @id @default(cuid())
+
+  fieldId           String
+  field             Campo       @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  lot               String
+  species           String
+  plantingYear      Int
+  parcel            Int
+  parcelArea        Float
+
+  inspectionDate    DateTime
+
+  inspector         String?
+
+  observations      String?
+
+  trees             Arbol[]
+
+  importedFiles     ArchivoImportado[]
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([inspectionDate])
+  @@index([lot])
+}
+
+model Arbol {
+  id                String      @id @default(cuid())
+
+  inspectionId      String
+  inspection        Inspeccion  @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+
+  treeNumber        Int
+
+  dap               Float?
+  totalHeight       Float?
+
+  wasPruned         Boolean
+
+  pruningHeight     Float?
+
+  quality           Calidad?
+
+  observation       String?
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([inspectionId])
+}
+
+enum Calidad {
+  A
+  B
+  C
+}
+
+
+model ArchivoImportado {
+
+  id String @id @default(cuid())
+
+  filename String
+
+  uploadedAt DateTime @default(now())
+
+  inspectionId String
+
+  inspection Inspeccion @relation (fields: [inspectionId], references: [id], onDelete: Cascade)
+
+}
